@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Perpustakaan Digital</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Login Container */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header i {
+            font-size: 60px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .login-header h2 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .login-header p {
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .sidebar-header i {
+            font-size: 50px;
+            color: #667eea;
+        }
+
+        .sidebar-header h3 {
+            margin-top: 10px;
+            color: #333;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px 0;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .menu-item i {
+            width: 20px;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 20px;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .top-bar h2 {
+            color: #333;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .content-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .content-panel.active {
+            display: block;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .btn-add {
+            background: #4caf50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .btn-save {
+            background: #4caf50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #f44336;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 300px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                left: -260px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-dipinjam {
+            background: #ff9800;
+            color: white;
+        }
+
+        .status-dikembalikan {
+            background: #4caf50;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Form -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <i class="fas fa-book"></i>
+                <h2>Perpustakaan Digital</h2>
+                <p>Silakan login untuk melanjutkan</p>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="username" required placeholder="Masukkan username">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required placeholder="Masukkan password">
+                </div>
+                <div class="input-group">
+                    <label>Login Sebagai</label>
+                    <select id="role">
+                        <option value="admin">Admin</option>
+                        <option value="user">User/Siswa</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+            <div style="margin-top: 20px; text-align: center; font-size: 12px; color: #999;">
+                <p>Demo: admin/admin123 | user/user123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardContainer" class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-book"></i>
+                <h3 id="userNameDisplay">User</h3>
+                <p id="userRoleDisplay"></p>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" data-menu="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" data-menu="books">
+                    <i class="fas fa-book"></i>
+                    <span>Data Buku</span>
+                </div>
+                <div class="menu-item" data-menu="members">
+                    <i class="fas fa-users"></i>
+                    <span>Anggota</span>
+                </div>
+                <div class="menu-item" data-menu="transactions">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transaksi</span>
+                </div>
+                <div class="menu-item" data-menu="borrow">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <span>Peminjaman</span>
+                </div>
+                <div class="menu-item" data-menu="return">
+                    <i class="fas fa-undo-alt"></i>
+                    <span>Pengembalian</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="top-bar">
+                <h2 id="pageTitle">Dashboard</h2>
+                <div class="user-info">
+                    <span id="currentUser">User</span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Panel -->
+            <div id="dashboardPanel" class="content-panel active">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 25px; border-radius: 15px;">
+                        <i class="fas fa-book" style="font-size: 40px;"></i>
+                        <h3 style="margin-top: 15px;">Total Buku</h3>
+                        <p style="font-size: 32px; font-weight: bold;" id="totalBooks">0</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white; padding: 25px; border-radius: 15px;">
+                        <i class="fas fa-users" style="font-size: 40px;"></i>
+                        <h3 style="margin-top: 15px;">Total Anggota</h3>
+                        <p style="font-size: 32px; font-weight: bold;" id="totalMembers">0</p>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; padding: 25px; border-radius: 15px;">
+                        <i class="fas fa-exchange-alt" style="font-size: 40px;"></i>
+                        <h3 style="margin-top: 15px;">Transaksi Aktif</h3>
+                        <p style="font-size: 32px; font-weight: bold;" id="activeTransactions">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Books Panel -->
+            <div id="booksPanel" class="content-panel">
+                <button class="btn-add" onclick="showBookModal()"><i class="fas fa-plus"></i> Tambah Buku</button>
+                <div class="search-box">
+                    <input type="text" id="searchBook" placeholder="Cari buku..." onkeyup="searchBooks()">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="booksTable">
+                        <thead>
+                            <tr><th>ID</th><th>Judul Buku</th><th>Pengarang</th><th>Penerbit</th><th>Tahun</th><th>Stok</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody id="booksList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Members Panel -->
+            <div id="membersPanel" class="content-panel">
+                <button class="btn-add" onclick="showMemberModal()"><i class="fas fa-plus"></i> Tambah Anggota</button>
+                <div class="search-box">
+                    <input type="text" id="searchMember" placeholder="Cari anggota..." onkeyup="searchMembers()">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="membersTable">
+                        <thead><tr><th>ID</th><th>NIS/NIM</th><th>Nama</th><th>Kelas</th><th>No. Telepon</th><th>Aksi</th></tr></thead>
+                        <tbody id="membersList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Transactions Panel -->
+            <div id="transactionsPanel" class="content-panel">
+                <div style="overflow-x: auto;">
+                    <table id="transactionsTable">
+                        <thead><tr><th>ID</th><th>ID Buku</th><th>Judul Buku</th><th>ID Anggota</th><th>Nama Anggota</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody id="transactionsList"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Borrow Panel -->
+            <div id="borrowPanel" class="content-panel">
+                <h3>Form Peminjaman Buku</h3>
+                <form id="borrowForm">
+                    <div class="form-group">
+                        <label>Pilih Buku</label>
+                        <select id="borrowBookId" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pilih Anggota</label>
+                        <select id="borrowMemberId" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Pinjam</label>
+                        <input type="date" id="borrowDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Kembali</label>
+                        <input type="date" id="returnDate" required>
+                    </div>
+                    <button type="submit" class="btn-save">Pinjam Buku</button>
+                </form>
+            </div>
+
+            <!-- Return Panel -->
+            <div id="returnPanel" class="content-panel">
+                <h3>Pengembalian Buku</h3>
+                <div class="search-box">
+                    <input type="text" id="searchReturn" placeholder="Cari ID transaksi atau nama..." onkeyup="searchReturns()">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table id="returnTable">
+                        <thead><tr><th>ID Transaksi</th><th>Judul Buku</th><th>Nama Anggota</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr></thead>
+                        <tbody id="returnList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Tambah Data</h3>
+            <form id="modalForm">
+                <div id="modalFields"></div>
+                <div style="margin-top: 20px;">
+                    <button type="submit" class="btn-save">Simpan</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase Configuration
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEFAULT_KEY_ANDROID_STUDIO", // Ganti dengan config Firebase Anda
+            authDomain: "perpustakaan-digital.firebaseapp.com",
+            projectId: "perpustakaan-digital",
+            storageBucket: "perpustakaan-digital.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef123456"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        let currentUser = null;
+        let currentUserRole = null;
+        let booksData = [];
+        let membersData = [];
+        let transactionsData = [];
+
+        // Export functions to window
+        window.showBookModal = () => showModal('book');
+        window.showMemberModal = () => showModal('member');
+        window.closeModal = closeModal;
+        window.logout = logout;
+        window.searchBooks = searchBooks;
+        window.searchMembers = searchMembers;
+        window.searchReturns = searchReturns;
+
+        // Login handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            
+            // Simple authentication demo
+            if ((role === 'admin' && username === 'admin' && password === 'admin123') ||
+                (role === 'user' && username === 'user' && password === 'user123')) {
+                currentUser = username;
+                currentUserRole = role;
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('dashboardContainer').style.display = 'block';
+                document.getElementById('userNameDisplay').innerHTML = `<i class="fas fa-user-circle"></i> ${username}`;
+                document.getElementById('userRoleDisplay').innerHTML = role;
+                document.getElementById('currentUser').innerHTML = `${username} (${role})`;
+                
+                // Hide admin menus for user
+                if (role === 'user') {
+                    document.querySelectorAll('.menu-item').forEach(item => {
+                        const menuText = item.querySelector('span').innerText;
+                        if (menuText === 'Data Buku' || menuText === 'Anggota') {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+                
+                await loadData();
+            } else {
+                alert('Username atau password salah!');
+            }
+        });
+
+        async function loadData() {
+            await loadBooks();
+            await loadMembers();
+            await loadTransactions();
+            updateDashboard();
+        }
+
+        async function loadBooks() {
+            const querySnapshot = await getDocs(collection(db, 'books'));
+            booksData = [];
+            querySnapshot.forEach(doc => {
+                booksData.push({ id: doc.id, ...doc.data() });
+            });
+            displayBooks();
+        }
+
+        async function loadMembers() {
+            const querySnapshot = await getDocs(collection(db, 'members'));
+            membersData = [];
+            querySnapshot.forEach(doc => {
+                membersData.push({ id: doc.id, ...doc.data() });
+            });
+            displayMembers();
+        }
+
+        async function loadTransactions() {
+            const querySnapshot = await getDocs(collection(db, 'transactions'));
+            transactionsData = [];
+            querySnapshot.forEach(doc => {
+                transactionsData.push({ id: doc.id, ...doc.data() });
+            });
+            displayTransactions();
+            displayReturns();
+        }
+
+        function displayBooks() {
+            const searchTerm = document.getElementById('searchBook')?.value.toLowerCase() || '';
+            const filtered = booksData.filter(book => 
+                book.title?.toLowerCase().includes(searchTerm) || 
+                book.author?.toLowerCase().includes(searchTerm)
+            );
+            
+            const tbody = document.getElementById('booksList');
+            tbody.innerHTML = filtered.map(book => `
+                <tr>
+                    <td>${book.id}</td>
+                    <td>${book.title || ''}</td>
+                    <td>${book.author || ''}</td>
+                    <td>${book.publisher || ''}</td>
+                    <td>${book.year || ''}</td>
+                    <td>${book.stock || 0}</td>
+                    <td>
+                        ${currentUserRole === 'admin' ? `
+                            <button onclick="editBook('${book.id}')" style="background:#2196f3;color:white;border:none;padding:5px10px;border-radius:5px;margin-right:5px;"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteBook('${book.id}')" style="background:#f44336;color:white;border:none;padding:5px10px;border-radius:5px;"><i class="fas fa-trash"></i></button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function displayMembers() {
+            const searchTerm = document.getElementById('searchMember')?.value.toLowerCase() || '';
+            const filtered = membersData.filter(member => 
+                member.name?.toLowerCase().includes(searchTerm) || 
+                member.nis?.includes(searchTerm)
+            );
+            
+            const tbody = document.getElementById('membersList');
+            tbody.innerHTML = filtered.map(member => `
+                <tr>
+                    <td>${member.id}</td>
+                    <td>${member.nis || ''}</td>
+                    <td>${member.name || ''}</td>
+                    <td>${member.class || ''}</td>
+                    <td>${member.phone || ''}</td>
+                    <td>
+                        ${currentUserRole === 'admin' ? `
+                            <button onclick="editMember('${member.id}')" style="background:#2196f3;color:white;border:none;padding:5px10px;border-radius:5px;margin-right:5px;"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteMember('${member.id}')" style="background:#f44336;color:white;border:none;padding:5px10px;border-radius:5px;"><i class="fas fa-trash"></i></button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function displayTransactions() {
+            const tbody = document.getElementById('transactionsList');
+            tbody.innerHTML = transactionsData.map(trans => {
+                const book = booksData.find(b => b.id === trans.bookId);
+                const member = membersData.find(m => m.id === trans.memberId);
+                return `
+                    <tr>
+                        <td>${trans.id}</td>
+                        <td>${trans.bookId}</td>
+                        <td>${book?.title || '-'}</td>
+                        <td>${trans.memberId}</td>
+                        <td>${member?.name || '-'}</td>
+                        <td>${trans.borrowDate || '-'}</td>
+                        <td>${trans.returnDate || '-'}</td>
+                        <td><span class="status-badge status-${trans.status === 'dipinjam' ? 'dipinjam' : 'dikembalikan'}">${trans.status}</span></td>
+                        <td>
+                            ${trans.status === 'dipinjam' && currentUserRole === 'admin' ? 
+                                `<button onclick="returnBook('${trans.id}')" style="background:#4caf50;color:white;border:none;padding:5px10px;border-radius:5px;">Kembalikan</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function displayReturns() {
+            const searchTerm = document.getElementById('searchReturn')?.value.toLowerCase() || '';
+            const filtered = transactionsData.filter(trans => 
+                trans.status === 'dipinjam' && 
+                (trans.id.toLowerCase().includes(searchTerm) || 
+                 membersData.find(m => m.id === trans.memberId)?.name?.toLowerCase().includes(searchTerm))
+            );
+            
+            const tbody = document.getElementById('returnList');
+            tbody.innerHTML = filtered.map(trans => {
+                const book = booksData.find(b => b.id === trans.bookId);
+                const member = membersData.find(m => m.id === trans.memberId);
+                return `
+                    <tr>
+                        <td>${trans.id}</td>
+                        <td>${book?.title || '-'}</td>
+                        <td>${member?.name || '-'}</td>
+                        <td>${trans.borrowDate || '-'}</td>
+                        <td>${trans.returnDate || '-'}</td>
+                        <td><span class="status-badge status-dipinjam">Dipinjam</span></td>
+                        <td><button onclick="returnBook('${trans.id}')" style="background:#4caf50;color:white;border:none;padding:5px10px;border-radius:5px;">Proses Kembali</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateDashboard() {
+            document.getElementById('totalBooks').innerHTML = booksData.length;
+            document.getElementById('totalMembers').innerHTML = membersData.length;
+            document.getElementById('activeTransactions').innerHTML = transactionsData.filter(t => t.status === 'dipinjam').length;
+        }
+
+        // Modal handlers
+        function showModal(type) {
+            const modal = document.getElementById('modal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalFields = document.getElementById('modalFields');
+            
+            if (type === 'book') {
+                modalTitle.innerHTML = 'Tambah Buku';
+                modalFields.innerHTML = `
+                    <div class="form-group"><label>Judul Buku</label><input type="text" id="bookTitle" required></div>
+                    <div class="form-group"><label>Pengarang</label><input type="text" id="bookAuthor" required></div>
+                    <div class="form-group"><label>Penerbit</label><input type="text" id="bookPublisher" required></div>
+                    <div class="form-group"><label>Tahun Terbit</label><input type="number" id="bookYear" required></div>
+                    <div class="form-group"><label>Stok</label><input type="number" id="bookStock" value="1" required></div>
+                `;
+                document.getElementById('modalForm').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await addDoc(collection(db, 'books'), {
+                        title: document.getElementById('bookTitle').value,
+                        author: document.getElementById('bookAuthor').value,
+                        publisher: document.getElementById('bookPublisher').value,
+                        year: document.getElementById('bookYear').value,
+                        stock: parseInt(document.getElementById('bookStock').value)
+                    });
+                    await loadBooks();
+                    closeModal();
+                };
+            } else if (type === 'member') {
+                modalTitle.innerHTML = 'Tambah Anggota';
+                modalFields.innerHTML = `
+                    <div class="form-group"><label>NIS/NIM</label><input type="text" id="memberNis" required></div>
+                    <div class="form-group"><label>Nama Lengkap</label><input type="text" id="memberName" required></div>
+                    <div class="form-group"><label>Kelas</label><input type="text" id="memberClass" required></div>
+                    <div class="form-group"><label>No. Telepon</label><input type="text" id="memberPhone" required></div>
+                `;
+                document.getElementById('modalForm').onsubmit = async (e) => {
+                    e.preventDefault();
+                    await addDoc(collection(db, 'members'), {
+                        nis: document.getElementById('memberNis').value,
+                        name: document.getElementById('memberName').value,
+                        class: document.getElementById('memberClass').value,
+                        phone: document.getElementById('memberPhone').value
+                    });
+                    await loadMembers();
+                    closeModal();
+                };
+            }
+            modal.style.display = 'flex';
+        }
+
+        window.editBook = async (id) => {
+            const book = booksData.find(b => b.id === id);
+            if (!book) return;
+            
+            const modal = document.getElementById('modal');
+            document.getElementById('modalTitle').innerHTML = 'Edit Buku';
+            document.getElementById('modalFields').innerHTML = `
+                <div class="form-group"><label>Judul Buku</label><input type="text" id="bookTitle" value="${book.title}" required></div>
+                <div class="form-group"><label>Pengarang</label><input type="text" id="bookAuthor" value="${book.author}" required></div>
+                <div class="form-group"><label>Penerbit</label><input type="text" id="bookPublisher" value="${book.publisher}" required></div>
+                <div class="form-group"><label>Tahun Terbit</label><input type="number" id="bookYear" value="${book.year}" required></div>
+                <div class="form-group"><label>Stok</label><input type="number" id="bookStock" value="${book.stock}" required></div>
+            `;
+            document.getElementById('modalForm').onsubmit = async (e) => {
+                e.preventDefault();
+                await updateDoc(doc(db, 'books', id), {
+                    title: document.getElementById('bookTitle').value,
+                    author: document.getElementById('bookAuthor').value,
+                    publisher: document.getElementById('bookPublisher').value,
+                    year: document.getElementById('bookYear').value,
+                    stock: parseInt(document.getElementById('bookStock').value)
+                });
+                await loadBooks();
+                closeModal();
+            };
+            modal.style.display = 'flex';
+        };
+
+        window.deleteBook = async (id) => {
+            if (confirm('Yakin ingin menghapus buku ini?')) {
+                await deleteDoc(doc(db, 'books', id));
+                await loadBooks();
+            }
+        };
+
+        window.editMember = async (id) => {
+            const member = membersData.find(m => m.id === id);
+            if (!member) return;
+            
+            const modal = document.getElementById('modal');
+            document.getElementById('modalTitle').innerHTML = 'Edit Anggota';
+            document.getElementById('modalFields').innerHTML = `
+                <div class="form-group"><label>NIS/NIM</label><input type="text" id="memberNis" value="${member.nis}" required></div>
+                <div class="form-group"><label>Nama Lengkap</label><input type="text" id="memberName" value="${member.name}" required></div>
+                <div class="form-group"><label>Kelas</label><input type="text" id="memberClass" value="${member.class}" required></div>
+                <div class="form-group"><label>No. Telepon</label><input type="text" id="memberPhone" value="${member.phone}" required></div>
+            `;
+            document.getElementById('modalForm').onsubmit = async (e) => {
+                e.preventDefault();
+                await updateDoc(doc(db, 'members', id), {
+                    nis: document.getElementById('memberNis').value,
+                    name: document.getElementById('memberName').value,
+                    class: document.getElementById('memberClass').value,
+                    phone: document.getElementById('memberPhone').value
+                });
+                await loadMembers();
+                closeModal();
+            };
+            modal.style.display = 'flex';
+        };
+
+        window.deleteMember = async (id) => {
+            if (confirm('Yakin ingin menghapus anggota ini?')) {
+                await deleteDoc(doc(db, 'members', id));
+                await loadMembers();
+            }
+        };
+
+        window.returnBook = async (transactionId) => {
+            if (confirm('Proses pengembalian buku?')) {
+                await updateDoc(doc(db, 'transactions', transactionId), {
+                    status: 'dikembalikan',
+                    returnActualDate: new Date().toISOString().split('T')[0]
+                });
+                const transaction = transactionsData.find(t => t.id === transactionId);
+                const book = booksData.find(b => b.id === transaction.bookId);
+                if (book) {
+                    await updateDoc(doc(db, 'books', transaction.bookId), {
+                        stock: (book.stock || 0) + 1
+                    });
+                }
+                await loadData();
+            }
+        };
+
+        // Borrow form handler
+        document.getElementById('borrowForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const bookId = document.getElementById('borrowBookId').value;
+            const memberId = document.getElementById('borrowMemberId').value;
+            const borrowDate = document.getElementById('borrowDate').value;
+            const returnDate = document.getElementById('returnDate').value;
+            
+            const book = booksData.find(b => b.id === bookId);
+            if (!book || book.stock <= 0) {
+                alert('Stok buku tidak tersedia!');
+                return;
+            }
+            
+            await addDoc(collection(db, 'transactions'), {
+                bookId,
+                memberId,
+                borrowDate,
+                returnDate,
+                status: 'dipinjam',
+                createdAt: new Date().toISOString()
+            });
+            
+            await updateDoc(doc(db, 'books', bookId), {
+                stock: book.stock - 1
+            });
+            
+            await loadData();
+            alert('Peminjaman berhasil!');
+            document.getElementById('borrowForm').reset();
+        });
+
+        function loadBorrowOptions() {
+            const bookSelect = document.getElementById('borrowBookId');
+            const memberSelect = document.getElementById('borrowMemberId');
+            
+            if (bookSelect) {
+                bookSelect.innerHTML = '<option value="">Pilih Buku</option>' + 
+                    booksData.filter(b => b.stock > 0).map(b => `<option value="${b.id}">${b.title} (Stok: ${b.stock})</option>`).join('');
+            }
+            
+            if (memberSelect
